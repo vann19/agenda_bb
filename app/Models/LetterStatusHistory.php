@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
     'incoming_letter_id',
@@ -24,5 +25,13 @@ class LetterStatusHistory extends Model
     public function changedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'changed_by');
+    }
+
+    public function notification(): HasOne
+    {
+        return $this->hasOne(
+            LetterNotification::class,
+            'letter_status_history_id'
+        );
     }
 }

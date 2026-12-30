@@ -59,6 +59,11 @@ class IncomingLetter extends Model
         return $this->belongsTo(User::class, 'verified_by');
     }
 
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(LetterNotification::class, 'incoming_letter_id');
+    }
+
     protected function casts(): array
     {
         return [

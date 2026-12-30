@@ -24,14 +24,14 @@ npm run dev
 
 Buat environment baru dengan variabel berikut:
 
-| Variabel | Contoh nilai | Keterangan |
-|---|---|---|
-| `base_url` | `http://127.0.0.1:8000` | URL Laravel |
-| `email` | `sekretaris@example.com` | Nilai `AGENDA_USER_EMAIL` di `.env` |
-| `password` | `password` | Nilai `AGENDA_USER_PASSWORD` di `.env` |
-| `activity_id` | `1` | Isi setelah melihat daftar kegiatan |
-| `employee_id` | `1` | Isi setelah melihat daftar pegawai |
-| `recipient_id` | `1` | Isi setelah melihat detail kegiatan |
+| Variabel       | Contoh nilai             | Keterangan                             |
+| -------------- | ------------------------ | -------------------------------------- |
+| `base_url`     | `http://127.0.0.1:8000`  | URL Laravel                            |
+| `email`        | `sekretaris@example.com` | Nilai `AGENDA_USER_EMAIL` di `.env`    |
+| `password`     | `password`               | Nilai `AGENDA_USER_PASSWORD` di `.env` |
+| `activity_id`  | `1`                      | Isi setelah melihat daftar kegiatan    |
+| `employee_id`  | `1`                      | Isi setelah melihat daftar pegawai     |
+| `recipient_id` | `1`                      | Isi setelah melihat detail kegiatan    |
 
 Gunakan URL berikut pada request:
 
@@ -75,11 +75,11 @@ X-Requested-With: XMLHttpRequest
 
 **Body — x-www-form-urlencoded**
 
-| Key | Value |
-|---|---|
-| `email` | `{{email}}` |
+| Key        | Value          |
+| ---------- | -------------- |
+| `email`    | `{{email}}`    |
 | `password` | `{{password}}` |
-| `remember` | `1` |
+| `remember` | `1`            |
 |
 
 **Ekspektasi**
@@ -195,12 +195,12 @@ X-Requested-With: XMLHttpRequest
 
 **Body — x-www-form-urlencoded**
 
-| Key | Contoh |
-|---|---|
-| `nama` | `Pegawai Test Postman` |
-| `jabatan` | `Analis Administrasi` |
-| `nomor_whatsapp` | `0812-9999-8888` |
-| `is_active` | `1` |
+| Key              | Contoh                 |
+| ---------------- | ---------------------- |
+| `nama`           | `Pegawai Test Postman` |
+| `jabatan`        | `Analis Administrasi`  |
+| `nomor_whatsapp` | `0812-9999-8888`       |
+| `is_active`      | `1`                    |
 
 **Ekspektasi**
 
@@ -216,12 +216,12 @@ PUT {{base_url}}/employees/{{employee_id}}
 
 **Body — x-www-form-urlencoded**
 
-| Key | Contoh |
-|---|---|
-| `nama` | `Pegawai Test Postman Updated` |
-| `jabatan` | `Pengelola Data` |
-| `nomor_whatsapp` | `6281299998888` |
-| `is_active` | `1` |
+| Key              | Contoh                         |
+| ---------------- | ------------------------------ |
+| `nama`           | `Pegawai Test Postman Updated` |
+| `jabatan`        | `Pengelola Data`               |
+| `nomor_whatsapp` | `6281299998888`                |
+| `is_active`      | `1`                            |
 
 ### 4.4 Hapus pegawai
 
@@ -279,15 +279,15 @@ X-Requested-With: XMLHttpRequest
 
 **Body — x-www-form-urlencoded**
 
-| Key | Contoh |
-|---|---|
-| `kategori` | `kunjungan` |
-| `nama_kegiatan` | `Test kegiatan dari Postman` |
-| `tempat` | `Ruang Rapat Lt. 2` |
-| `waktu_kegiatan` | `2026-12-20 09:00` |
-| `catatan` | `Kegiatan dibuat untuk pengujian.` |
-| `employee_ids[]` | `1` |
-| `employee_ids[]` | `2` |
+| Key              | Contoh                             |
+| ---------------- | ---------------------------------- |
+| `kategori`       | `kunjungan`                        |
+| `nama_kegiatan`  | `Test kegiatan dari Postman`       |
+| `tempat`         | `Ruang Rapat Lt. 2`                |
+| `waktu_kegiatan` | `2026-12-20 09:00`                 |
+| `catatan`        | `Kegiatan dibuat untuk pengujian.` |
+| `employee_ids[]` | `1`                                |
+| `employee_ids[]` | `2`                                |
 
 Gunakan `employee_ids[]` lebih dari satu kali jika ingin mengirim kepada beberapa pegawai.
 
@@ -310,12 +310,12 @@ POST {{base_url}}/activities
 
 **Body**
 
-| Key | Value |
-|---|---|
-| `kategori` | `kunjungan` |
-| `nama_kegiatan` | `Kegiatan tanpa penerima` |
-| `tempat` | `Ruang Rapat Lt. 2` |
-| `waktu_kegiatan` | `2026-12-20 09:00` |
+| Key              | Value                     |
+| ---------------- | ------------------------- |
+| `kategori`       | `kunjungan`               |
+| `nama_kegiatan`  | `Kegiatan tanpa penerima` |
+| `tempat`         | `Ruang Rapat Lt. 2`       |
+| `waktu_kegiatan` | `2026-12-20 09:00`        |
 | `employee_ids[]` | kosong atau tidak dikirim |
 
 **Ekspektasi**
@@ -356,15 +356,15 @@ PUT {{base_url}}/activities/{{activity_id}}
 
 **Body — x-www-form-urlencoded**
 
-| Key | Contoh |
-|---|---|
-| `kategori` | `koordinasi` |
-| `nama_kegiatan` | `Kegiatan Test Diperbarui` |
-| `tempat` | `Aula Dinas Kominfo Prov. Sultra` |
-| `waktu_kegiatan` | `2026-12-20 13:30` |
-| `catatan` | `Catatan diperbarui.` |
-| `employee_ids[]` | `1` |
-| `employee_ids[]` | `3` |
+| Key              | Contoh                            |
+| ---------------- | --------------------------------- |
+| `kategori`       | `koordinasi`                      |
+| `nama_kegiatan`  | `Kegiatan Test Diperbarui`        |
+| `tempat`         | `Aula Dinas Kominfo Prov. Sultra` |
+| `waktu_kegiatan` | `2026-12-20 13:30`                |
+| `catatan`        | `Catatan diperbarui.`             |
+| `employee_ids[]` | `1`                               |
+| `employee_ids[]` | `3`                               |
 
 ### 5.8 Hapus kegiatan
 

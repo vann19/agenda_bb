@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable as Carbon;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Models\IncomingLetter;
 
 class DashboardController extends Controller
 {
@@ -50,12 +51,58 @@ class DashboardController extends Controller
         return $weeks;
     }
 
+    /**
+     * @return array<string, array<string, int>>
+     */
+    private function weeklyLetterTotals(Carbon $from, Carbon $to): array
+    {
+        $weeks = [];
+        $cursor = $from->copy()->startOfWeek();
+        $index = 1;
+
+        while ($cursor <= $to && $index <= 6) {
+            $start = $cursor->copy()->startOfWeek();
+            $end = $cursor->copy()->endOfWeek();
+
+            $weeks[(string) $index] = IncomingLetter::query()
+                ->whereBetween('received_at', [$start, $end])
+                ->select('follow_up_status', DB::raw('count(*) as total'))
+                ->groupBy('follow_up_status')
+                ->pluck('total', 'follow_up_status')
+                ->all();
+
+            $cursor = $cursor->copy()->addWeek();
+            $index++;
+        }
+
+        return $weeks;
+    }
+
     public function __invoke(Request $request): Response
     {
         $period = $request->string('periode', 'bulan_ini')->toString();
         [$from, $to] = $this->periodRange($period);
 
         $base = Activity::query()->whereBetween('waktu_kegiatan', [$from, $to]);
+
+        $letterBase = IncomingLetter::query()
+            ->whereBetween('received_at', [$from, $to]);
+
+        $letterSummary = [
+            'total' => (clone $letterBase)->count(),
+
+            'pending_verification' => (clone $letterBase)
+                ->where('administrative_status', 'menunggu_verifikasi')
+                ->count(),
+
+            'in_progress' => (clone $letterBase)
+                ->where('follow_up_status', 'sedang_diproses')
+                ->count(),
+
+            'completed' => (clone $letterBase)
+                ->where('follow_up_status', 'selesai')
+                ->count(),
+        ];
 
         $categoryCounts = (clone $base)
             ->select('kategori', DB::raw('count(*) as total'))
@@ -74,12 +121,38 @@ class DashboardController extends Controller
             ->paginate(5)
             ->withQueryString();
 
+        $latestLetters = IncomingLetter::query()
+            ->latest('received_at')
+            ->limit(5)
+            ->get([
+                'id',
+                'registration_number',
+                'sender_name',
+                'subject',
+                'received_at',
+                'administrative_status',
+                'follow_up_status',
+            ])
+            ->map(fn (IncomingLetter $letter) => [
+                'id' => $letter->id,
+                'registration_number' => $letter->registration_number,
+                'sender_name' => $letter->sender_name,
+                'subject' => $letter->subject,
+                'received_at' => $letter->received_at?->format('d/m/Y H:i'),
+                'administrative_status' => $letter->administrative_status,
+                'follow_up_status' => $letter->follow_up_status,
+            ]);
+
         return Inertia::render('welcome', [
             'dashboard' => [
                 'period' => $period,
                 'summary' => [
                     'total' => (clone $base)->count(),
                     'categories' => $categoryCounts,
+                ],
+                'letters' => [
+                    'summary' => $letterSummary,
+                    'weekly' => $this->weeklyLetterTotals($from, $to),
                 ],
                 'weekly' => $this->weeklyTotals($from, $to),
                 'activities' => $activities->through(fn (Activity $activity) => [
@@ -92,6 +165,7 @@ class DashboardController extends Controller
                     'employees' => $activity->employees->count(),
                     'status' => $activity->status_wa,
                 ]),
+                'latest_letters' => $latestLetters,
             ],
         ]);
     }

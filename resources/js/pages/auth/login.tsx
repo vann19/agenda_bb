@@ -27,7 +27,6 @@ export default function Login({ status }: Props) {
                             width={2002}
                             height={382}
                         />
-
                     </div>
 
                     {status && <div className="login-status">{status}</div>}
@@ -73,9 +72,7 @@ export default function Login({ status }: Props) {
                                         name="remember"
                                         tabIndex={3}
                                     />
-                                    <Label htmlFor="remember">
-                                        Ingat saya
-                                    </Label>
+                                    <Label htmlFor="remember">Ingat saya</Label>
                                 </div>
 
                                 <button
