@@ -9,8 +9,19 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
-class IncomingLettersExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSize
+class IncomingLettersExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapping
 {
+    /**
+     * @param array{
+     *     search?: string|null,
+     *     category?: int|null,
+     *     administrative_status?: string|null,
+     *     follow_up_status?: string|null,
+     *     source?: string|null,
+     *     received_from?: string|null,
+     *     received_to?: string|null
+     * } $filters
+     */
     public function __construct(
         private readonly array $filters = []
     ) {}

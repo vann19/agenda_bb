@@ -1,10 +1,10 @@
 <?php
 
+use App\Exports\IncomingLettersExport;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
-use App\Exports\IncomingLettersExport;
 use Maatwebsite\Excel\Facades\Excel;
 
 beforeEach(function () {
@@ -26,7 +26,7 @@ beforeEach(function () {
 function createReportLetter(int $categoryId, array $overrides = []): void
 {
     $data = array_merge([
-        'registration_number' => 'SM/TEST/' . Str::uuid(),
+        'registration_number' => 'SM/TEST/'.Str::uuid(),
         'tracking_code' => Str::random(64),
         'letter_number' => '001/TEST/2026',
         'received_at' => now()->toDateTimeString(),
@@ -267,7 +267,7 @@ it('exports only letters matching the selected category filter', function () {
         ->assertOk();
 
     Excel::assertDownloaded(
-        'laporan-surat-masuk-' . now()->format('Y-m-d-His') . '.xlsx',
+        'laporan-surat-masuk-'.now()->format('Y-m-d-His').'.xlsx',
         function (IncomingLettersExport $export) {
             $letters = $export->query()->get();
 
@@ -308,6 +308,6 @@ it('allows only admin and sekretariat to export reports', function () {
         ->assertForbidden();
 
     Excel::assertDownloaded(
-        'laporan-surat-masuk-' . now()->format('Y-m-d-His') . '.xlsx'
+        'laporan-surat-masuk-'.now()->format('Y-m-d-His').'.xlsx'
     );
 });

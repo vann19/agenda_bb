@@ -2,20 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Exports\IncomingLettersExport;
+use App\Jobs\SendLetterWhatsApp;
+use App\Models\IncomingLetter;
+use App\Models\LetterNotification;
+use App\Models\LetterStatusHistory;
+use App\Services\LetterNotificationService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Exports\IncomingLettersExport;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Models\IncomingLetter;
-use App\Models\LetterStatusHistory;
-use App\Services\LetterNotificationService;
-use App\Models\LetterNotification;
-use App\Jobs\SendLetterWhatsApp;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class IncomingLetterController extends Controller
 {
@@ -108,7 +110,6 @@ class IncomingLetterController extends Controller
     /**
      * Menampilkan arsip surat yang sudah selesai.
      */
-
     public function archiveIndex(Request $request): Response
     {
         $letters = DB::table('incoming_letters')
@@ -449,9 +450,9 @@ class IncomingLetterController extends Controller
 
             $latestAttempts = $notifications
                 ->groupBy(
-                    fn ($notification) =>
-                        $notification->parent_notification_id
-                        ?? $notification->id
+                    fn ($notification): int => (int) (
+                        $notification->parent_notification_id ?? $notification->id
+                    )
                 )
                 ->map(
                     fn ($attempts) => $attempts->sortByDesc('id')->first()
@@ -521,8 +522,7 @@ class IncomingLetterController extends Controller
 
             if ($letter->follow_up_status !== 'belum_diteruskan') {
                 return back()->withErrors([
-                    'administrative_status' =>
-                        'Surat tidak dapat diverifikasi karena sudah diteruskan.',
+                    'administrative_status' => 'Surat tidak dapat diverifikasi karena sudah diteruskan.',
                 ]);
             }
 
@@ -532,8 +532,7 @@ class IncomingLetterController extends Controller
                 'perlu_perbaikan',
             ], true)) {
                 return back()->withErrors([
-                    'administrative_status' =>
-                        'Status surat tidak memungkinkan untuk diverifikasi.',
+                    'administrative_status' => 'Status surat tidak memungkinkan untuk diverifikasi.',
                 ]);
             }
 
@@ -721,8 +720,7 @@ class IncomingLetterController extends Controller
                 true
             )) {
                 return back()->withErrors([
-                    'follow_up_status' =>
-                        'Perubahan status tindak lanjut tidak diperbolehkan.',
+                    'follow_up_status' => 'Perubahan status tindak lanjut tidak diperbolehkan.',
                 ]);
             }
 
@@ -825,7 +823,7 @@ class IncomingLetterController extends Controller
         });
     }
 
-    public function downloadAttachment(int $id): \Symfony\Component\HttpFoundation\StreamedResponse
+    public function downloadAttachment(int $id): StreamedResponse
     {
         $attachment = DB::table('letter_attachments')
             ->where('id', $id)
@@ -845,7 +843,7 @@ class IncomingLetterController extends Controller
         );
     }
 
-    public function export(Request $request)
+    public function export(Request $request): BinaryFileResponse
     {
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],

@@ -4,13 +4,13 @@ use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeeMessageController;
+use App\Http\Controllers\IncomingLetterController;
+use App\Http\Controllers\LetterCategoryController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\WhatsappLogController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
-use App\Http\Controllers\IncomingLetterController;
-use App\Http\Controllers\LetterCategoryController;
-use App\Http\Controllers\ReportController;
 
 Route::get('/', function () {
     if (auth()->check()) {

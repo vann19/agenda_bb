@@ -17,6 +17,9 @@ return [
     'whatsapp_provider' => env('WHATSAPP_PROVIDER', 'log'),
     'admin_whatsapp_number' => env('ADMIN_WHATSAPP_NUMBER', '6282239841198'),
 
+    'agenda_user_email' => env('AGENDA_USER_EMAIL'),
+    'agenda_user_password' => env('AGENDA_USER_PASSWORD'),
+
     'fonnte' => [
         'token' => env('FONNTE_TOKEN'),
         'base_url' => env('FONNTE_BASE_URL', 'https://api.fonnte.com'),

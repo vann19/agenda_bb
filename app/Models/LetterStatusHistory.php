@@ -17,16 +17,19 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 ])]
 class LetterStatusHistory extends Model
 {
+    /** @return BelongsTo<IncomingLetter, $this> */
     public function incomingLetter(): BelongsTo
     {
         return $this->belongsTo(IncomingLetter::class, 'incoming_letter_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function changedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'changed_by');
     }
 
+    /** @return HasOne<LetterNotification, $this> */
     public function notification(): HasOne
     {
         return $this->hasOne(

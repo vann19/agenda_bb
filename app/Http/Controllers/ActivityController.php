@@ -160,6 +160,9 @@ class ActivityController extends Controller
         return Inertia::render('welcome', ['resultPage' => $this->activity($activity, true)]);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function activity(Activity $a, bool $detail = false): array
     {
         $a->loadMissing(['employees', 'recipients.employee']);

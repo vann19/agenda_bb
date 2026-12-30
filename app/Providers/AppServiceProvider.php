@@ -19,7 +19,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(WhatsAppSender::class, fn () => match (config('services.whatsapp_provider', env('WHATSAPP_PROVIDER', 'log'))) {
+        $this->app->bind(WhatsAppSender::class, fn () => match (config('services.whatsapp_provider', 'log')) {
             'fonnte' => new FonnteSender,
             'waha' => new WahaSender,
             default => new LogSender,

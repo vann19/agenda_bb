@@ -3,12 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Activity;
-use Illuminate\Http\Request;
+use App\Models\IncomingLetter;
 use Carbon\CarbonImmutable as Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Models\IncomingLetter;
 
 class DashboardController extends Controller
 {
@@ -25,7 +25,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * @return array<string, array<string, int>>
+     * @return array<int, array<int|string, int>>
      */
     private function weeklyTotals(Carbon $from, Carbon $to): array
     {
@@ -42,6 +42,7 @@ class DashboardController extends Controller
                 ->select('kategori', DB::raw('count(*) as total'))
                 ->groupBy('kategori')
                 ->pluck('total', 'kategori')
+                ->map(fn ($total): int => (int) $total)
                 ->all();
 
             $cursor = $cursor->copy()->addWeek();
@@ -52,7 +53,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * @return array<string, array<string, int>>
+     * @return array<int, array<int|string, int>>
      */
     private function weeklyLetterTotals(Carbon $from, Carbon $to): array
     {
@@ -69,6 +70,7 @@ class DashboardController extends Controller
                 ->select('follow_up_status', DB::raw('count(*) as total'))
                 ->groupBy('follow_up_status')
                 ->pluck('total', 'follow_up_status')
+                ->map(fn ($total): int => (int) $total)
                 ->all();
 
             $cursor = $cursor->copy()->addWeek();

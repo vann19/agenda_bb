@@ -18,12 +18,12 @@ class LetterMessageFormatter
 
         if ($history === null) {
             return $greeting
-                . "Surat Anda telah berhasil diterima oleh Balai Bahasa Provinsi Sulawesi Tenggara.\n\n"
-                . "Nomor registrasi: {$letter->registration_number}\n"
-                . "Perihal: {$letter->subject}\n\n"
-                . "Gunakan kode pelacakan berikut untuk memantau status surat:\n"
-                . "{$letter->tracking_code}\n\n"
-                . "Terima kasih.";
+                ."Surat Anda telah berhasil diterima oleh Balai Bahasa Provinsi Sulawesi Tenggara.\n\n"
+                ."Nomor registrasi: {$letter->registration_number}\n"
+                ."Perihal: {$letter->subject}\n\n"
+                ."Gunakan kode pelacakan berikut untuk memantau status surat:\n"
+                ."{$letter->tracking_code}\n\n"
+                .'Terima kasih.';
         }
 
         $statusLabels = [
@@ -47,12 +47,12 @@ class LetterMessageFormatter
         };
 
         return $greeting
-            . "Terdapat pembaruan status surat Anda.\n\n"
-            . "Nomor registrasi: {$letter->registration_number}\n"
-            . "Perihal: {$letter->subject}\n"
-            . "{$statusTypeLabel}: {$statusLabel}\n\n"
-            . "Kode pelacakan:\n"
-            . "{$letter->tracking_code}\n\n"
-            . "Terima kasih.";
+            ."Terdapat pembaruan status surat Anda.\n\n"
+            ."Nomor registrasi: {$letter->registration_number}\n"
+            ."Perihal: {$letter->subject}\n"
+            ."{$statusTypeLabel}: {$statusLabel}\n\n"
+            ."Kode pelacakan:\n"
+            ."{$letter->tracking_code}\n\n"
+            .'Terima kasih.';
     }
 }

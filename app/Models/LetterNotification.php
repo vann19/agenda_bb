@@ -21,11 +21,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class LetterNotification extends Model
 {
+    /** @return BelongsTo<IncomingLetter, $this> */
     public function incomingLetter(): BelongsTo
     {
         return $this->belongsTo(IncomingLetter::class);
     }
 
+    /** @return BelongsTo<LetterStatusHistory, $this> */
     public function statusHistory(): BelongsTo
     {
         return $this->belongsTo(
@@ -34,6 +36,7 @@ class LetterNotification extends Model
         );
     }
 
+    /** @return BelongsTo<LetterNotification, $this> */
     public function parentNotification(): BelongsTo
     {
         return $this->belongsTo(
@@ -42,6 +45,7 @@ class LetterNotification extends Model
         );
     }
 
+    /** @return HasMany<LetterNotification, $this> */
     public function resendAttempts(): HasMany
     {
         return $this->hasMany(

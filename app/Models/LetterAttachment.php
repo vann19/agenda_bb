@@ -17,11 +17,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class LetterAttachment extends Model
 {
+    /** @return BelongsTo<IncomingLetter, $this> */
     public function incomingLetter(): BelongsTo
     {
         return $this->belongsTo(IncomingLetter::class, 'incoming_letter_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['nama', 'jabatan', 'nomor_whatsapp', 'is_active'])]
 class Employee extends Model
 {
+    /** @use HasFactory<EmployeeFactory> */
     use HasFactory;
 
     protected function casts(): array
@@ -19,6 +20,7 @@ class Employee extends Model
         return ['is_active' => 'boolean'];
     }
 
+    /** @return BelongsToMany<Activity, $this> */
     public function activities(): BelongsToMany
     {
         return $this->belongsToMany(Activity::class, 'activity_recipients')
@@ -26,6 +28,7 @@ class Employee extends Model
             ->withTimestamps();
     }
 
+    /** @return HasMany<WhatsappLog, $this> */
     public function whatsappLogs(): HasMany
     {
         return $this->hasMany(WhatsappLog::class);

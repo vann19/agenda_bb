@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class LetterCategory extends Model
 {
+    /** @return HasMany<IncomingLetter, $this> */
     public function incomingLetters(): HasMany
     {
         return $this->hasMany(IncomingLetter::class, 'letter_category_id');

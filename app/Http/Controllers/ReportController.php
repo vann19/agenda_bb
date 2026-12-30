@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Exports\IncomingLettersExport;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use Maatwebsite\Excel\Facades\Excel;
-use Carbon\CarbonImmutable;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ReportController extends Controller
 {
@@ -24,7 +26,8 @@ class ReportController extends Controller
             'received_to' => ['nullable', 'date', 'after_or_equal:received_from'],
         ]);
 
-        $applyFilters = function ($query) use ($filters) {
+        /** @var \Closure(Builder): Builder $applyFilters */
+        $applyFilters = function (Builder $query) use ($filters): Builder {
             return $query
                 ->when($filters['search'] ?? null, function ($query, $search) {
                     $query->where(function ($query) use ($search) {
@@ -35,23 +38,17 @@ class ReportController extends Controller
                             ->orWhere('incoming_letters.subject', 'like', "%{$search}%");
                     });
                 })
-                ->when($filters['category'] ?? null, fn ($query, $category) =>
-                    $query->where('incoming_letters.letter_category_id', $category)
+                ->when($filters['category'] ?? null, fn ($query, $category) => $query->where('incoming_letters.letter_category_id', $category)
                 )
-                ->when($filters['administrative_status'] ?? null, fn ($query, $status) =>
-                    $query->where('incoming_letters.administrative_status', $status)
+                ->when($filters['administrative_status'] ?? null, fn ($query, $status) => $query->where('incoming_letters.administrative_status', $status)
                 )
-                ->when($filters['follow_up_status'] ?? null, fn ($query, $status) =>
-                    $query->where('incoming_letters.follow_up_status', $status)
+                ->when($filters['follow_up_status'] ?? null, fn ($query, $status) => $query->where('incoming_letters.follow_up_status', $status)
                 )
-                ->when($filters['source'] ?? null, fn ($query, $source) =>
-                    $query->where('incoming_letters.source', $source)
+                ->when($filters['source'] ?? null, fn ($query, $source) => $query->where('incoming_letters.source', $source)
                 )
-                ->when($filters['received_from'] ?? null, fn ($query, $date) =>
-                    $query->whereDate('incoming_letters.received_at', '>=', $date)
+                ->when($filters['received_from'] ?? null, fn ($query, $date) => $query->whereDate('incoming_letters.received_at', '>=', $date)
                 )
-                ->when($filters['received_to'] ?? null, fn ($query, $date) =>
-                    $query->whereDate('incoming_letters.received_at', '<=', $date)
+                ->when($filters['received_to'] ?? null, fn ($query, $date) => $query->whereDate('incoming_letters.received_at', '<=', $date)
                 );
         };
 
@@ -172,7 +169,7 @@ class ReportController extends Controller
         ]);
     }
 
-    public function export(Request $request)
+    public function export(Request $request): BinaryFileResponse
     {
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],

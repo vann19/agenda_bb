@@ -1,9 +1,9 @@
 <?php
 
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
@@ -43,7 +43,7 @@ it('generates the first registration number when no sequence exists', function (
     $letter = DB::table('incoming_letters')->first();
 
     expect($letter->registration_number)
-        ->toBe('SM/' . now()->format('Y') . '/0001');
+        ->toBe('SM/'.now()->format('Y').'/0001');
 
     expect((int) DB::table('letter_registration_sequences')
         ->where('year', now()->year)
@@ -63,8 +63,8 @@ it('increments registration numbers sequentially', function () {
         ->all();
 
     expect($numbers)->toBe([
-        'SM/' . now()->format('Y') . '/0001',
-        'SM/' . now()->format('Y') . '/0002',
+        'SM/'.now()->format('Y').'/0001',
+        'SM/'.now()->format('Y').'/0002',
     ]);
 
     expect((int) DB::table('letter_registration_sequences')
@@ -88,14 +88,13 @@ it('continues the sequence from an existing number', function () {
     $letter = DB::table('incoming_letters')->first();
 
     expect($letter->registration_number)
-        ->toBe('SM/' . now()->format('Y') . '/0011');
+        ->toBe('SM/'.now()->format('Y').'/0011');
 
     expect((int) DB::table('letter_registration_sequences')
         ->where('year', now()->year)
         ->value('last_number'))
         ->toBe(11);
 });
-
 
 it('rolls back the sequence and deletes the uploaded file when attachment insertion fails', function () {
     Storage::fake('local');

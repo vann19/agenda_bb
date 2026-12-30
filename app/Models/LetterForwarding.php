@@ -17,11 +17,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class LetterForwarding extends Model
 {
+    /** @return BelongsTo<IncomingLetter, $this> */
     public function incomingLetter(): BelongsTo
     {
         return $this->belongsTo(IncomingLetter::class, 'incoming_letter_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function forwarder(): BelongsTo
     {
         return $this->belongsTo(User::class, 'forwarded_by');

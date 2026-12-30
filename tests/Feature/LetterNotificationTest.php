@@ -1,15 +1,13 @@
 <?php
 
 use App\Jobs\SendLetterWhatsApp;
-use App\Models\User;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Queue;
-use App\Models\IncomingLetter;
 use App\Models\LetterNotification;
-use App\Services\LetterMessageFormatter;
+use App\Models\User;
 use App\Services\WhatsApp\LogSender;
 use App\Services\WhatsApp\SendResult;
 use App\Services\WhatsApp\WhatsAppSender;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -123,7 +121,7 @@ it('sends the stored notification message and updates its status', function () {
 
     $message = 'Surat Anda telah berhasil diverifikasi.';
 
-    $notification = \App\Models\LetterNotification::create([
+    $notification = LetterNotification::create([
         'incoming_letter_id' => $letterId,
         'letter_status_history_id' => null,
         'parent_notification_id' => null,
@@ -136,7 +134,7 @@ it('sends the stored notification message and updates its status', function () {
 
     $job = new SendLetterWhatsApp($notification->id);
 
-    $job->handle(new \App\Services\WhatsApp\LogSender);
+    $job->handle(new LogSender);
 
     $notification->refresh();
 
@@ -152,7 +150,7 @@ it('marks notification as failed when WhatsApp provider rejects the message', fu
         true
     );
 
-    $notification = \App\Models\LetterNotification::create([
+    $notification = LetterNotification::create([
         'incoming_letter_id' => $letterId,
         'letter_status_history_id' => null,
         'parent_notification_id' => null,
@@ -190,7 +188,7 @@ it('marks notification as failed when WhatsApp provider throws an exception', fu
         true
     );
 
-    $notification = \App\Models\LetterNotification::create([
+    $notification = LetterNotification::create([
         'incoming_letter_id' => $letterId,
         'letter_status_history_id' => null,
         'parent_notification_id' => null,
@@ -306,7 +304,7 @@ it('creates a separate resend attempt and queues a WhatsApp job', function () {
 
     $originalMessage = 'Surat Anda telah berhasil diverifikasi.';
 
-    $originalNotification = \App\Models\LetterNotification::create([
+    $originalNotification = LetterNotification::create([
         'incoming_letter_id' => $letterId,
         'letter_status_history_id' => null,
         'parent_notification_id' => null,
@@ -353,7 +351,7 @@ it('does not resend a notification that was already sent successfully', function
         true
     );
 
-    $notification = \App\Models\LetterNotification::create([
+    $notification = LetterNotification::create([
         'incoming_letter_id' => $letterId,
         'letter_status_history_id' => null,
         'parent_notification_id' => null,
@@ -389,7 +387,7 @@ it('does not resend a notification that is still pending', function () {
         true
     );
 
-    $notification = \App\Models\LetterNotification::create([
+    $notification = LetterNotification::create([
         'incoming_letter_id' => $letterId,
         'letter_status_history_id' => null,
         'parent_notification_id' => null,
@@ -423,7 +421,7 @@ it('allows retrying the latest failed resend attempt under the original notifica
         true
     );
 
-    $original = \App\Models\LetterNotification::create([
+    $original = LetterNotification::create([
         'incoming_letter_id' => $letterId,
         'letter_status_history_id' => null,
         'parent_notification_id' => null,
@@ -436,7 +434,7 @@ it('allows retrying the latest failed resend attempt under the original notifica
     ]);
 
     // Percobaan pengiriman ulang pertama juga gagal.
-    $firstAttempt = \App\Models\LetterNotification::create([
+    $firstAttempt = LetterNotification::create([
         'incoming_letter_id' => $letterId,
         'letter_status_history_id' => null,
         'parent_notification_id' => $original->id,
@@ -477,7 +475,7 @@ it('allows resending from the original notification when the latest attempt fail
         true
     );
 
-    $original = \App\Models\LetterNotification::create([
+    $original = LetterNotification::create([
         'incoming_letter_id' => $letterId,
         'letter_status_history_id' => null,
         'parent_notification_id' => null,
@@ -488,7 +486,7 @@ it('allows resending from the original notification when the latest attempt fail
         'status' => 'gagal',
     ]);
 
-    \App\Models\LetterNotification::create([
+    LetterNotification::create([
         'incoming_letter_id' => $letterId,
         'letter_status_history_id' => null,
         'parent_notification_id' => $original->id,
