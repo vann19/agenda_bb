@@ -105,6 +105,18 @@ function formatPaginationLabel(label: string) {
     return normalized;
 }
 
+function buildQueryString(filters: Filters) {
+    const params = new URLSearchParams();
+
+    Object.entries(filters).forEach(([key, value]) => {
+        if (value) {
+            params.set(key, value);
+        }
+    });
+
+    return params.toString();
+}
+
 export default function IncomingLettersIndex() {
     const { auth, letters, categories, filters } = usePage<PageProps>().props;
 
@@ -127,27 +139,27 @@ export default function IncomingLettersIndex() {
 
     const [receivedTo, setReceivedTo] = useState(filters.received_to ?? '');
 
+    const activeFilters: Filters = {
+        search,
+        category,
+        administrative_status: administrativeStatus,
+        follow_up_status: followUpStatus,
+        source,
+        received_from: receivedFrom,
+        received_to: receivedTo,
+    };
+
     function handleFilter(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        router.get(
-            '/surat-masuk',
-            {
-                search,
-                category,
-                administrative_status: administrativeStatus,
-                follow_up_status: followUpStatus,
-                source,
-                received_from: receivedFrom,
-                received_to: receivedTo,
-            },
-            {
-                preserveState: true,
-                preserveScroll: true,
-                replace: true,
-            },
-        );
+        router.get('/surat-masuk', activeFilters, {
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        });
     }
+
+    const exportUrl = `/surat-masuk/export?${buildQueryString(activeFilters)}`;
 
     return (
         <>
@@ -164,10 +176,7 @@ export default function IncomingLettersIndex() {
 
                 {canManageLetters && (
                     <div className="flex flex-wrap gap-2">
-                        <a
-                            href="/surat-masuk/export"
-                            className="btn btn-outline"
-                        >
+                        <a href={exportUrl} className="btn btn-outline">
                             <FileSpreadsheet size={15} />
                             Ekspor Excel
                         </a>
