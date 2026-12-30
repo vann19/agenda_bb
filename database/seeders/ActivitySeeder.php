@@ -1,4 +1,5 @@
 <?php
+
 namespace Database\Seeders;
 
 use App\Models\Activity;
@@ -14,7 +15,9 @@ class ActivitySeeder extends Seeder
     {
         $user = User::first();
         $employees = Employee::all();
-        if (! $user || $employees->isEmpty()) { return; }
+        if (! $user || $employees->isEmpty()) {
+            return;
+        }
         $categories = array_merge(array_fill(0, 19, 'kunjungan'), array_fill(0, 13, 'permintaan_layanan'), array_fill(0, 15, 'koordinasi'));
         $names = ['Kunjungan kerja Kepala Biro Organisasi', 'Pendampingan pembaruan data kepegawaian', 'Koordinasi teknis layanan informasi publik', 'Peninjauan ruang pelayanan terpadu', 'Permintaan dukungan perangkat rapat', 'Rapat evaluasi program kerja', 'Konsultasi tata kelola administrasi', 'Verifikasi dokumen pelayanan', 'Koordinasi persiapan kegiatan daerah', 'Kunjungan tim evaluasi provinsi'];
         $places = ['Ruang Rapat Lt. 2', 'Kantor Bupati Konawe', 'Aula Dinas Kominfo Prov. Sultra'];

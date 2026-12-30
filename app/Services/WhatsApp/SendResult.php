@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services\WhatsApp;
 
 final readonly class SendResult

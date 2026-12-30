@@ -4,6 +4,10 @@ use App\Jobs\SendActivityWhatsApp;
 use App\Models\Activity;
 use App\Models\Employee;
 use App\Models\User;
+use App\Models\WhatsappLog;
+use App\Services\MessageFormatter;
+use App\Services\WhatsApp\SendResult;
+use App\Services\WhatsApp\WhatsAppSender;
 use Illuminate\Support\Facades\Queue;
 
 it('stores an activity with recipients and dispatches one job per recipient', function () {
@@ -64,8 +68,8 @@ it('redirects to the activity list after deleting from a detail page', function 
 });
 
 it('sends queued messages to every recipient of a group activity', function () {
-    $this->mock(\App\Services\WhatsApp\WhatsAppSender::class, function ($mock) {
-        $mock->shouldReceive('send')->times(3)->andReturn(new \App\Services\WhatsApp\SendResult(true, 'ok'));
+    $this->mock(WhatsAppSender::class, function ($mock) {
+        $mock->shouldReceive('send')->times(3)->andReturn(new SendResult(true, 'ok'));
     });
     $user = User::factory()->create();
     $employees = Employee::factory()->count(3)->create();
@@ -73,7 +77,7 @@ it('sends queued messages to every recipient of a group activity', function () {
     $activity->employees()->attach($employees->pluck('id'));
 
     foreach ($activity->recipients()->pluck('id') as $recipientId) {
-        (new SendActivityWhatsApp($recipientId))->handle(app(\App\Services\WhatsApp\WhatsAppSender::class), app(\App\Services\MessageFormatter::class));
+        (new SendActivityWhatsApp($recipientId))->handle(app(WhatsAppSender::class), app(MessageFormatter::class));
     }
 
     expect($activity->recipients()->where('status_wa', 'terkirim')->count())->toBe(3);
@@ -87,9 +91,9 @@ it('skips queued messages whose activity was deleted without failing', function 
     $recipientId = $activity->recipients()->value('id');
     $activity->delete();
 
-    (new SendActivityWhatsApp($recipientId))->handle(app(\App\Services\WhatsApp\WhatsAppSender::class), app(\App\Services\MessageFormatter::class));
+    (new SendActivityWhatsApp($recipientId))->handle(app(WhatsAppSender::class), app(MessageFormatter::class));
 
-    expect(\App\Models\WhatsappLog::count())->toBe(0);
+    expect(WhatsappLog::count())->toBe(0);
 });
 
 it('dispatches resend jobs for failed and waiting recipients', function () {
