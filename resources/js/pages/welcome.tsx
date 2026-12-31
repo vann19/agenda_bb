@@ -742,7 +742,7 @@ function Dashboard({
                     ))}
                 </div>
 
-                <div className="bar-chart">
+                <div className="bar-chart letter-weekly-chart">
                     <div className="y-axis">
                         <span>15</span>
                         <span>10</span>
