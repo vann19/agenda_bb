@@ -1,5 +1,13 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
-import { CalendarDays, ChevronDown, ChevronRight, LogOut } from 'lucide-react';
+import {
+    CalendarDays,
+    ChevronDown,
+    ChevronRight,
+    LogOut,
+    Menu,
+    X,
+} from 'lucide-react';
 import type { Auth } from '@/types/auth';
 
 type OfficeLayoutProps = {
@@ -75,13 +83,22 @@ function isActive(path: string, href: string): boolean {
     return path === href;
 }
 
-function SidebarMenu({ items, path }: { items: NavItem[]; path: string }) {
+function SidebarMenu({
+    items,
+    path,
+    onNavigate,
+}: {
+    items: NavItem[];
+    path: string;
+    onNavigate?: () => void;
+}) {
     return (
         <nav className="side-nav">
             {items.map((item) => (
                 <Link
                     key={item.href}
                     href={item.href}
+                    onClick={onNavigate}
                     className={`nav-item ${isActive(path, item.href) ? 'active' : ''}`}
                 >
                     <span
@@ -100,6 +117,36 @@ function SidebarMenu({ items, path }: { items: NavItem[]; path: string }) {
 
 export default function OfficeLayout({ children }: OfficeLayoutProps) {
     const page = usePage<PageProps>();
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+    const profileMenuRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!profileMenuOpen) return;
+
+        function handlePointerDown(event: PointerEvent) {
+            if (
+                event.target instanceof Node &&
+                !profileMenuRef.current?.contains(event.target)
+            ) {
+                setProfileMenuOpen(false);
+            }
+        }
+
+        function handleKeyDown(event: KeyboardEvent) {
+            if (event.key === 'Escape') {
+                setProfileMenuOpen(false);
+            }
+        }
+
+        document.addEventListener('pointerdown', handlePointerDown);
+        document.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            document.removeEventListener('pointerdown', handlePointerDown);
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [profileMenuOpen]);
     const { auth } = page.props;
 
     const path = page.url.split('?')[0];
@@ -125,18 +172,20 @@ export default function OfficeLayout({ children }: OfficeLayoutProps) {
                     </div>
                 </div>
 
-                <div className="nav-label">MENU UTAMA</div>
-                <SidebarMenu items={agendaMenu} path={path} />
+                <div className="sidebar-navigation">
+                    <div className="nav-label">MENU UTAMA</div>
+                    <SidebarMenu items={agendaMenu} path={path} />
 
-                <div className="nav-label">PERSURATAN</div>
-                <SidebarMenu items={letterMenu} path={path} />
+                    <div className="nav-label">PERSURATAN</div>
+                    <SidebarMenu items={letterMenu} path={path} />
 
-                {user.role === 'admin' && (
-                    <>
-                        <div className="nav-label">ADMINISTRASI</div>
-                        <SidebarMenu items={adminMenu} path={path} />
-                    </>
-                )}
+                    {user.role === 'admin' && (
+                        <>
+                            <div className="nav-label">ADMINISTRASI</div>
+                            <SidebarMenu items={adminMenu} path={path} />
+                        </>
+                    )}
+                </div>
 
                 <div className="sidebar-bottom">
                     <div className="instansi-mini">
@@ -169,10 +218,21 @@ export default function OfficeLayout({ children }: OfficeLayoutProps) {
 
             <main className="main-area">
                 <header className="topbar">
+                    <button
+                        type="button"
+                        className="mobile-menu-button"
+                        onClick={() => setMobileMenuOpen(true)}
+                        aria-label="Buka navigasi"
+                        aria-expanded={mobileMenuOpen}
+                    >
+                        <Menu size={21} />
+                    </button>
                     <div className="crumb">
-                        <span>Agenda Kantor</span>
+                        <Link href="/dashboard" className="crumb-link">
+                            Agenda Kantor
+                        </Link>
                         <ChevronRight size={14} />
-                        <strong>{screen}</strong>
+                        <strong aria-current="page">{screen}</strong>
                     </div>
 
                     <div className="top-actions">
@@ -181,13 +241,141 @@ export default function OfficeLayout({ children }: OfficeLayoutProps) {
                             Agenda Internal
                         </span>
                         <span className="top-divider" />
-                        <div className="top-user">
-                            <div className="user-initial">{initial}</div>
-                            <span>{user.name}</span>
-                            <ChevronDown size={14} />
+                        <div className="profile-menu" ref={profileMenuRef}>
+                            <button
+                                type="button"
+                                className="top-user"
+                                onClick={() =>
+                                    setProfileMenuOpen((open) => !open)
+                                }
+                                aria-label="Menu profil pengguna"
+                                aria-haspopup="true"
+                                aria-expanded={profileMenuOpen}
+                            >
+                                <div className="user-initial">{initial}</div>
+                                <span>{user.name}</span>
+                                <ChevronDown
+                                    size={14}
+                                    className={
+                                        profileMenuOpen
+                                            ? 'profile-chevron-open'
+                                            : ''
+                                    }
+                                />
+                            </button>
+
+                            {profileMenuOpen && (
+                                <div className="profile-dropdown">
+                                    <div className="profile-dropdown-info">
+                                        <div className="user-initial">
+                                            {initial}
+                                        </div>
+                                        <div>
+                                            <strong>{user.name}</strong>
+                                            <small>{user.role}</small>
+                                        </div>
+                                    </div>
+
+                                    <div className="profile-dropdown-divider" />
+
+                                    <button
+                                        type="button"
+                                        className="profile-logout"
+                                        onClick={() => router.post('/logout')}
+                                    >
+                                        <LogOut size={16} />
+                                        <span>Keluar</span>
+                                    </button>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </header>
+
+                {mobileMenuOpen && (
+                    <>
+                        <button
+                            type="button"
+                            className="mobile-menu-overlay"
+                            onClick={() => setMobileMenuOpen(false)}
+                            aria-label="Tutup navigasi"
+                        />
+
+                        <aside className="mobile-sidebar">
+                            <div className="mobile-sidebar-header">
+                                <strong>Navigasi</strong>
+                                <button
+                                    type="button"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    aria-label="Tutup navigasi"
+                                >
+                                    <X size={20} />
+                                </button>
+                            </div>
+
+                            <div className="sidebar-navigation">
+                                <div className="nav-label">MENU UTAMA</div>
+                                <SidebarMenu
+                                    items={agendaMenu}
+                                    path={path}
+                                    onNavigate={() => setMobileMenuOpen(false)}
+                                />
+
+                                <div className="nav-label">PERSURATAN</div>
+                                <SidebarMenu
+                                    items={letterMenu}
+                                    path={path}
+                                    onNavigate={() => setMobileMenuOpen(false)}
+                                />
+
+                                {user.role === 'admin' && (
+                                    <>
+                                        <div className="nav-label">
+                                            ADMINISTRASI
+                                        </div>
+                                        <SidebarMenu
+                                            items={adminMenu}
+                                            path={path}
+                                            onNavigate={() =>
+                                                setMobileMenuOpen(false)
+                                            }
+                                        />
+                                    </>
+                                )}
+                            </div>
+
+                            <div className="sidebar-bottom">
+                                <div className="instansi-mini">
+                                    <span
+                                        className="material-symbols-outlined"
+                                        aria-hidden="true"
+                                    >
+                                        apartment
+                                    </span>
+                                    Balai Bahasa Prov Sultra
+                                </div>
+
+                                <div className="side-user">
+                                    <div className="user-initial">
+                                        {initial}
+                                    </div>
+                                    <div>
+                                        <strong>{user.name}</strong>
+                                        <small>{user.role}</small>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => router.post('/logout')}
+                                        title="Keluar"
+                                        aria-label="Keluar"
+                                    >
+                                        <LogOut size={16} />
+                                    </button>
+                                </div>
+                            </div>
+                        </aside>
+                    </>
+                )}
 
                 <div className="page-content">{children}</div>
 
